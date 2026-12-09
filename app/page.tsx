@@ -145,8 +145,21 @@ function calculateTax() {
             <div className="suggest-title">ՀԱՐՑԵՐԻ ՕՐԻՆԱԿՆԵՐ</div>
             <div className="suggestions">{suggestions.map((s) => <button key={s} onClick={() => submit(undefined, s)}>{s}<span>↗</span></button>)}</div>
           </> : <div className="conversation">
-            {messages.map((m, i) => <div className={`message ${m.role}`} key={i}><div className="message-avatar">{m.role === 'user' ? 'ԴՈՒ' : '§'}</div><div className="message-body"><b>{m.role === 'user' ? 'Ձեր հարցը' : 'Հարկային AI'}</b><p>{m.content}</p>{m.sources?.length ? <div className="sources"><b>Իրավական աղբյուր</b>{m.sources.map((s) => <a key={s} href={s} target="_blank" rel="noreferrer">ՀՀ հարկային օրենսգիրք՝ ARLIS ↗</a>)}</div> : null}</div></div>)}
-            {loading && <div className="loading"><span/><span/><span/> Պատասխանը պատրաստվում է…</div>}
+            {messages.map((m, i) => <div className={`message ${m.role}`} key={i}><div className="message-avatar">{m.role === 'user' ? 'ԴՈՒ' : '§'}</div><div className="message-body"><b>{m.role === 'user' ? 'Ձեր հարցը' : 'Հարկային AI'}</b><p>{m.content}</p>{m.sources?.length ? (
+  <div className="sources">
+    <b>Իրավական աղբյուրներ</b>
+    {m.sources.map((s, index) => (
+      <a
+        key={`${s.title}-${index}`}
+        href={s.url}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {s.title} — Դիտել ARLIS-ում ↗
+      </a>
+    ))}
+  </div>
+) : null}
             <form className="composer followup" onSubmit={(e) => submit(e)}><textarea value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Տվեք հաջորդ հարցը…" rows={2}/><button type="submit" disabled={!question.trim() || loading}>↑</button></form>
           </div>}
           {error && <div className="error">{error}</div>}
