@@ -30,6 +30,19 @@ export default function Home() {
   const [taxType, setTaxType] = useState('vat');
   const [taxAmount, setTaxAmount] = useState('');
   const [taxResult, setTaxResult] = useState<number | null>(null);
+  const [taxRate, setTaxRate] = useState('20');
+
+function calculateTax() {
+  const amount = Number(taxAmount);
+  const rate = Number(taxRate);
+
+  if (!Number.isFinite(amount) || !Number.isFinite(rate) || amount <= 0 || rate < 0) {
+    setTaxResult(null);
+    return;
+  }
+
+  setTaxResult(amount * rate / 100);
+}
 
   async function submit(e?: FormEvent, preset?: string) {
     e?.preventDefault();
