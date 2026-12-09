@@ -1,0 +1,75 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+
+type Message = { role: 'user' | 'assistant'; content: string; sources?: string[] };
+const suggestions = [
+  'Ո՞վ է համարվում ԱԱՀ վճարող',
+  'Ինչպե՞ս է հաշվարկվում շահութահարկը',
+  'Ի՞նչ է հարկային պարտավորության ապառքը',
+  'Որո՞նք են հարկային հաշվարկ ներկայացնելու ժամկետները',
+];
+
+export default function Home() {
+  const [question, setQuestion] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e?: FormEvent, preset?: string) {
+    e?.preventDefault();
+    const q = (preset ?? question).trim();
+    if (!q || loading) return;
+    setMessages((old) => [...old, { role: 'user', content: q }]);
+    setQuestion(''); setError(''); setLoading(true);
+    try {
+      const response = await fetch('/api/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Հարցումը չհաջողվեց։');
+      setMessages((old) => [...old, { role: 'assistant', content: data.answer, sources: data.sources }]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Անսպասելի սխալ։');
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <main className="shell">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-mark">Հ</div><div><b>ՀԱՐԿԱՅԻՆ AI</b><span>Իրավական օգնական</span></div></div>
+        <div className="side-label">ԱՇԽԱՏԱՆՔԱՅԻՆ ՏԱՐԱԾՔ</div>
+        <button className="new-chat" onClick={() => setMessages([])}>＋ Նոր հարցում</button>
+        <div className="side-note"><div className="note-icon">§</div><div><b>Իրավական հիմք</b><p>ՀՀ հարկային օրենսգիրք</p><a href="https://www.arlis.am/hy/acts/127335" target="_blank" rel="noreferrer">Դիտել ARLIS-ում ↗</a></div></div>
+        <div className="sidebar-bottom"><span className="status-dot"/> Պաշտոնական աղբյուրի ռեժիմ</div>
+      </aside>
+
+      <section className="main-panel">
+        <header className="topbar"><div className="crumb">Գլխավոր <span>/</span> Հարց ու պատասխան</div><div className="top-right"><span className="secure"><i/> Գաղտնի կապ</span><div className="avatar">ՕԳ</div></div></header>
+        <div className="content">
+          <div className="eyebrow"><span className="spark">✳</span> ՀԱՅԱՍՏԱՆԻ ՀԱՆՐԱՊԵՏՈՒԹՅՈՒՆ</div>
+          <h1>Հարկային հարցերի<br/><em>խելացի պատասխաններ։</em></h1>
+          <p className="intro">Տվեք ձեր հարցը ՀՀ հարկային օրենսգրքի վերաբերյալ։ Օգնականը կփորձի գտնել համապատասխան իրավական դրույթը և ներկայացնել այն պարզ ու հասկանալի ձևով։</p>
+
+          {messages.length === 0 ? <>
+            <div className="prompt-card">
+              <div className="prompt-head"><div className="bot-icon">✳</div><div><b>Ինչո՞վ կարող եմ օգնել</b><span>Հարցրեք հարկերի, հաշվարկների և հարկային պարտավորությունների մասին</span></div></div>
+              <form className="composer" onSubmit={(e) => submit(e)}><textarea value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Օրինակ՝ ինչպե՞ս է հաշվարկվում ԱԱՀ-ն..." rows={2}/><button type="submit" disabled={!question.trim() || loading} aria-label="Ուղարկել">↑</button></form>
+              <div className="composer-foot"><span>↵ Ուղարկել հարցը</span><span>Պատասխանները հիմնվում են իրավական աղբյուրների վրա</span></div>
+            </div>
+            <div className="suggest-title">ՀԱՐՑԵՐԻ ՕՐԻՆԱԿՆԵՐ</div>
+            <div className="suggestions">{suggestions.map((s) => <button key={s} onClick={() => submit(undefined, s)}>{s}<span>↗</span></button>)}</div>
+          </> : <div className="conversation">
+            {messages.map((m, i) => <div className={`message ${m.role}`} key={i}><div className="message-avatar">{m.role === 'user' ? 'ԴՈՒ' : '§'}</div><div className="message-body"><b>{m.role === 'user' ? 'Ձեր հարցը' : 'Հարկային AI'}</b><p>{m.content}</p>{m.sources?.length ? <div className="sources"><b>Իրավական աղբյուր</b>{m.sources.map((s) => <a key={s} href={s} target="_blank" rel="noreferrer">ՀՀ հարկային օրենսգիրք՝ ARLIS ↗</a>)}</div> : null}</div></div>)}
+            {loading && <div className="loading"><span/><span/><span/> Պատասխանը պատրաստվում է…</div>}
+            <form className="composer followup" onSubmit={(e) => submit(e)}><textarea value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Տվեք հաջորդ հարցը…" rows={2}/><button type="submit" disabled={!question.trim() || loading}>↑</button></form>
+          </div>}
+          {error && <div className="error">{error}</div>}
+          <div className="disclaimer">Ուշադրություն․ AI-ի պատասխանը տեղեկատվական բնույթ ունի և չի փոխարինում մասնագիտական իրավաբանական կամ հարկային խորհրդատվությանը։ Կարևոր որոշումներից առաջ ստուգեք գործող իրավական ակտի ամբողջական տեքստը։</div>
+        </div>
+        <footer><span>© 2026 ՀԱՐԿԱՅԻՆ AI</span><span>Տեղեկատվական համակարգ • Հայաստան</span></footer>
+      </section>
+    </main>
+  );
+}
