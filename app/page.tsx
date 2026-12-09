@@ -4,6 +4,12 @@ import { FormEvent, useState } from 'react';
 
 type Source = { title: string; url: string };
 
+const taxRates = {
+  vat: 20,
+  profit: 18,
+  income: 20,
+  turnover: 5,
+};
 type Message = {
   role: 'user' | 'assistant';
   content: string;
