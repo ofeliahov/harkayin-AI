@@ -27,6 +27,9 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [taxType, setTaxType] = useState('vat');
+  const [taxAmount, setTaxAmount] = useState('');
+  const [taxResult, setTaxResult] = useState<number | null>(null);
 
   async function submit(e?: FormEvent, preset?: string) {
     e?.preventDefault();
