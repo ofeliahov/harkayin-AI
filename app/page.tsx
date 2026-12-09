@@ -2,7 +2,13 @@
 
 import { FormEvent, useState } from 'react';
 
-type Message = { role: 'user' | 'assistant'; content: string; sources?: string[] };
+type Source = { title: string; url: string };
+
+type Message = {
+  role: 'user' | 'assistant';
+  content: string;
+  sources?: Source[];
+};
 const suggestions = [
   'Ո՞վ է համարվում ԱԱՀ վճարող',
   'Ինչպե՞ս է հաշվարկվում շահութահարկը',
