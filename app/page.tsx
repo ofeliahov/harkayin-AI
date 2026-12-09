@@ -76,6 +76,62 @@ function calculateTax() {
       <section className="main-panel">
         <header className="topbar"><div className="crumb">Գլխավոր <span>/</span> Հարց ու պատասխան</div><div className="top-right"><span className="secure"><i/> Գաղտնի կապ</span><div className="avatar">ՕԳ</div></div></header>
         <div className="content">
+          <div className="prompt-card" style={{ marginBottom: '24px' }}>
+  <div className="prompt-head">
+    <div className="bot-icon">%</div>
+    <div>
+      <b>Հարկային հաշվիչ</b>
+      <span>Կատարեք նախնական հարկային հաշվարկ</span>
+    </div>
+  </div>
+
+  <label>Հարկատեսակ</label>
+  <select
+    value={taxType}
+    onChange={(e) => {
+      setTaxType(e.target.value);
+      setTaxResult(null);
+    }}
+    style={{ width: '100%', padding: '12px', margin: '10px 0' }}
+  >
+    <option value="vat">ԱԱՀ</option>
+    <option value="profit">Շահութահարկ</option>
+    <option value="income">Եկամտային հարկ</option>
+    <option value="turnover">Շրջանառության հարկ</option>
+  </select>
+
+  <label>Հարկման բազա (դրամ)</label>
+  <input
+    type="number"
+    value={taxAmount}
+    onChange={(e) => {
+      setTaxAmount(e.target.value);
+      setTaxResult(null);
+    }}
+    placeholder="Օրինակ՝ 1000000"
+    style={{ width: '100%', padding: '12px', margin: '10px 0' }}
+  />
+
+  <label>Դրույքաչափ (%)</label>
+  <input
+    type="number"
+    value={taxRate}
+    onChange={(e) => setTaxRate(e.target.value)}
+    style={{ width: '100%', padding: '12px', margin: '10px 0' }}
+  />
+
+  <button type="button" onClick={calculateTax}>
+    Հաշվարկել
+  </button>
+
+  {taxResult !== null && (
+    <div style={{ marginTop: '20px' }}>
+      <b>Նախնական հաշվարկի արդյունքը</b>
+      <h2>{taxResult.toLocaleString('hy-AM')} դրամ</h2>
+      <p>Հաշվարկը կատարվել է նշված բազայի և դրույքաչափի հիման վրա։</p>
+    </div>
+  )}
+</div>
           <div className="eyebrow"><span className="spark">✳</span> ՀԱՅԱՍՏԱՆԻ ՀԱՆՐԱՊԵՏՈՒԹՅՈՒՆ</div>
           <h1>Հարկային հարցերի<br/><em>խելացի պատասխաններ։</em></h1>
           <p className="intro">Տվեք ձեր հարցը ՀՀ հարկային օրենսգրքի վերաբերյալ։ Օգնականը կփորձի գտնել համապատասխան իրավական դրույթը և ներկայացնել այն պարզ ու հասկանալի ձևով։</p>
